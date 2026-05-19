@@ -11,6 +11,7 @@ Use this skill when writing C# code, in addition to your pre-existing understand
 ## Code style
 
 - Do not use `var`, always use explicit types.
+- Never use `dynamic`.
 - Never use the null-forgiving operator (`!`). Nullable reference types are always enabled. In LINQ statements, prefer using `.OfType<T>`, as this acts as a null check that is recognized by analyzers.
 - The names of private fields must begin with an underscore, for example `private readonly IUserService _userService;`. This includes `private const` fields.
 - `const` fields should follow the same naming style as their non-`const` variants: private must be camelCase prepended by an underscore (example: `private const int _maxValue`), public must be PascalCase (example: `public const int MaxValue`).
@@ -20,15 +21,12 @@ Use this skill when writing C# code, in addition to your pre-existing understand
 - When using dependency injection, always declare the corresponding private field as `readonly`.
 - The names of `async` methods must end with `Async`.
 - Interface method declarations that return `Task`, `Task<>`, `ValueTask`, or `ValueTask<>`, must end with `Async`.
-- Do not add unnecessary using directives. If they are unnecessary, remove them.
 - Do not use the `Math` or `MathF` classes. Instead, use the corresponding static members on the individual numeric types. For example, `float.Pi`, `double.Sin()`, and `int.IsPow2()`.
 - Code comments and documentation must be written without AI-isms. Do not use em-dashes, do not artificially highlight words of interest with bold.
 - Use early returns to avoid deeply nested `if` blocks.
 - If a chain of LINQ methods exceeds three methods, each method must be placed onto individual lines.
 - Do not use expression bodied members.
-- If a given namespace is commonly referenced in using directives across at least three different files in a given project, it must be added as a global using directive in a `GlobalUsings.cs` file, located in the same directory as the project's `.csproj` file.
 - Prefer using statements without braces, if it can be avoided without affecting when the implicitly invoked `Dispose` method is invoked.
-- Avoid using verbatim strings for multi-line strings, instead prefer raw string literals.
 - The names of `enum` types that are not flag fields (decorated with `[Flags]`) should be singular. Flag field enums should be plural, and always have a `None = 0` field.
 - The fields of `enum` types must be written in PascalCase.
 - Never use `#region` blocks.
@@ -36,6 +34,10 @@ Use this skill when writing C# code, in addition to your pre-existing understand
 - Asynchronous methods (those returning `Task`, `Task<>`, `ValueTask`, or `ValueTask<>`) must accept an optional `CancellationToken` as its last parameter (`CancellationToken cancellationToken = default`), unless the method overrides or explicitly implements an external interface.
 - Files should end with a blank line.
 - Never use `async void`.
+- Prefer `string.Empty` over `""`.
+- Do not use abbreviations in naming.
+- Boolean values should have affirmative names; they should start with `Is`, `Has`, `Can`, `Allows`, or similar.
+- Do not use full type names (example: `new System.Collections.Generic.List<int>();`).
 
 ## Code quality
 
@@ -150,6 +152,80 @@ public class MyService
     {
     }
 }
+```
+
+## Using directives
+
+Do not add unnecessary using directives. If they are unnecessary, remove them.
+
+### Global using directives
+
+If a given namespace is commonly referenced in using directives across at least three different files in a given project, it must be added as a global using directive in a `GlobalUsings.cs` file, located in the same directory as the project's `.csproj` file.
+
+Use the following PowerShell one-liner to determine which using directives to declare as global using directives in `GlobalUsings.cs`:
+
+```pwsh
+Get-ChildItem -File -recurse -Filter "*.cs" | Where-Object { ($_.Name -notmatch "generated|\.g\.") -and $_.FullName -notmatch "\\(obj|bin)\\" } | ForEach-Object { (Get-Content $_) } | ? { $_ -match "^using " } | Group-Object | Sort-Object -Property Count -Descending | Format-Table -Property Count,Name
+```
+
+## Pattern matching
+
+When an `if` statement needs to validate multiple things on the same object, prefer to use pattern matching if applicable.
+
+Example:
+```csharp
+// Don't
+if (user != null && !string.IsNullOrEmpty(user.Email) && user.CanRead && user.CanWrite)
+
+// Do
+if (user is { Email.Length: > 0, CanRead: true, CanWrite: true })
+```
+
+## Literals
+
+### Integer literals
+
+Use `_` as thousand separators when writing an integer literal that is five or more digits (larger than or equal 10000).
+
+Example:
+```csharp
+int big = 10_000;
+uint veryBig = 10_000_000;
+```
+
+For binary literals, the `_` as separators between every four bits, right to left. There should also be a separator right after the `0b` prefix.
+
+Example:
+```csharp
+uint flag = 0b_0110_0010;
+```
+
+Do not do use separators for hexadecimal literals (example: `0xff00ff`).
+
+### String literals
+
+Avoid using verbatim strings (strings that start with `@`) for multi-line strings, instead prefer raw string literals.
+
+Examples:
+
+```csharp
+string exampleStringOne = """
+    abc
+    def
+    ghi
+    """;
+
+string exampleStringTwo = $"""
+    ---
+    {userMessage}
+    ---
+    """;
+
+string exampleJsonString = $$"""
+    {
+        "MyKey": "{{myValue}}"
+    }
+    """;
 ```
 
 ## Comments
