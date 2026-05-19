@@ -162,7 +162,7 @@ Do not add unnecessary using directives. If they are unnecessary, remove them.
 
 If a given namespace is commonly referenced in using directives across at least three different files in a given project, it must be added as a global using directive in a `GlobalUsings.cs` file, located in the same directory as the project's `.csproj` file.
 
-Use the following PowerShell one-liner to determine which using directives to declare as global using directives in `GlobalUsings.cs`:
+Use the following PowerShell one-liner in the directory of a given project, in order to determine which using directives to declare as global using directives in `GlobalUsings.cs`:
 
 ```pwsh
 Get-ChildItem -File -recurse -Filter "*.cs" | Where-Object { ($_.Name -notmatch "generated|\.g\.") -and $_.FullName -notmatch "\\(obj|bin)\\" } | ForEach-Object { (Get-Content $_) } | ? { $_ -match "^using " } | Group-Object | Sort-Object -Property Count -Descending | Format-Table -Property Count,Name
