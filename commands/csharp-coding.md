@@ -1,0 +1,367 @@
+---
+description: Use this skill when writing C# code, in addition to your pre-existing understanding of C# and .NET best practices.
+---
+
+# C# coding skill
+
+Use this skill when writing C# code, in addition to your pre-existing understanding of C# and .NET best practices.
+
+---
+
+## Code style
+
+- Do not use `var`, always use explicit types.
+- Never use the null-forgiving operator (`!`). Nullable reference types are always enabled. In LINQ statements, prefer using `.OfType<T>`, as this acts as a null check that is recognized by analyzers.
+- The names of private fields must begin with an underscore, for example `private readonly IUserService _userService;`. This includes `private const` fields.
+- `const` fields should follow the same naming style as their non-`const` variants: private must be camelCase prepended by an underscore (example: `private const int _maxValue`), public must be PascalCase (example: `public const int MaxValue`).
+- Always use braces for single-line blocks.
+- Always use file-scoped namespaces.
+- Namespaces must always reflect the `.cs` file structure, unless there's a specific reason (e.g. using auto-generated model classes).
+- When using dependency injection, always declare the corresponding private field as `readonly`.
+- The names of `async` methods must end with `Async`.
+- Interface method declarations that return `Task`, `Task<>`, `ValueTask`, or `ValueTask<>`, must end with `Async`.
+- Do not add unnecessary using directives. If they are unnecessary, remove them.
+- Do not use the `Math` or `MathF` classes. Instead, use the corresponding static members on the individual numeric types. For example, `float.Pi`, `double.Sin()`, and `int.IsPow2()`.
+- Code comments and documentation must be written without AI-isms. Do not use em-dashes, do not artificially highlight words of interest with bold.
+- Use early returns to avoid deeply nested `if` blocks.
+- If a chain of LINQ methods exceeds three methods, each method must be placed onto individual lines.
+- Do not use expression bodied members.
+- If a given namespace is commonly referenced in using directives across at least three different files in a given project, it must be added as a global using directive in a `GlobalUsings.cs` file, located in the same directory as the project's `.csproj` file.
+- Prefer using statements without braces, if it can be avoided without affecting when the implicitly invoked `Dispose` method is invoked.
+- Avoid using verbatim strings for multi-line strings, instead prefer raw string literals.
+- The names of `enum` types that are not flag fields (decorated with `[Flags]`) should be singular. Flag field enums should be plural, and always have a `None = 0` field.
+- The fields of `enum` types must be written in PascalCase.
+- Never use `#region` blocks.
+- Each `.cs` file must only include one top-level type. Types are allowed to contain nested types.
+- Asynchronous methods (those returning `Task`, `Task<>`, `ValueTask`, or `ValueTask<>`) must accept an optional `CancellationToken` as its last parameter (`CancellationToken cancellationToken = default`), unless the method overrides or explicitly implements an external interface.
+- Files should end with a blank line.
+- Never use `async void`.
+
+## Code quality
+
+Warnings must be treated as errors. This is enforced with `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`.
+
+The only exceptions are `NU1901`, `NU1902`, and `NU1903` (NuGet package vulnerability of low/moderate/high severity). This is enforced with `<WarningsNotAsErrors>NU1901,NU1902,NU1903</WarningsNotAsErrors>`.
+
+## Order of code
+
+In `.cs` files, the code must be in the following order:
+
+- `using` directives
+- `namespace` declaration
+- `const` fields
+- Non-`const` fields that are `readonly`
+- Non-`const` fields that are not `readonly`
+- Properties
+- Constructors
+- Methods
+- `Dispose()` method, if the type implements `IDisposable`
+
+The above items should only be included when necessary.
+
+Example:
+
+```csharp
+using System;
+
+namespace MyNamespace;
+
+public class NumberService
+{
+    private const int _minValue = 2;
+    private const int _maxValue = 8;
+
+    private readonly string _username;
+    private readonly int _userGuess;
+
+    private int _currentValue;
+
+    public int NumberA { get; set; }
+
+    public int NumberB { get; set; }
+
+    public int NumberC { get; set; }
+
+    public NumberService(string username, int userGuess)
+    {
+        _username = username;
+        _userGuess = userGuess;
+    }
+
+    public void RollDice()
+    {
+        _currentValue = Random.Shared.Next(_minValue, _maxValue);
+        Console.WriteLine($"{_username} rolled the {_currentValue}");
+    }
+}
+```
+
+Additionally, there should be a single empty line in-between the above item groups.
+
+There should also be an empty line between each property.
+
+There should also be an empty line between each method (including constructors).
+
+Example (correct placement of empty lines):
+
+```csharp
+public class NumberService
+{
+    private const int _minValue = 2;
+    private const int _maxValue = 8;
+
+    private readonly int _userGuess;
+
+    private int _currentValue;
+
+    public int NumberA { get; set; }
+
+    public int NumberB { get; set; }
+
+    public int NumberC { get; set; }
+}
+```
+
+## Method access modifiers
+
+- Method declarations in interfaces should not have unnecessary access modifiers.
+- Otherwise, methods should always have access modifiers, even if unnecessary, e.g. `private`.
+
+Example (interface without unnecessary access modifier):
+
+```csharp
+public interface INameService
+{
+    string GetLastName(string fullName);
+}
+```
+
+Example (non-interface type with access modifiers):
+
+```csharp
+public class MyService
+{
+    public string DoWork()
+    {
+        DoWorkInner();
+    }
+
+    private string DoWorkInner()
+    {
+    }
+}
+```
+
+## Comments
+
+If the logic of a method consists of multiple logical segments, add a brief comment describing this segment.
+
+These comments should optimally be a single brief sentence, or just a few words.
+
+Example:
+
+```csharp
+public async Task<ProductData?> GetProductAsync(int productNumber, CancellationToken cancellationToken = default)
+{
+    HttpResponseMessage response = await _httpClient.GetAsync($"/products/{productNumber}", cancellationToken);
+
+    // Error handling.
+    if (!response.IsSuccessStatusCode)
+    {
+        string errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
+
+        _logger.LogError("Unable to find product '{productNumber}': {errorContent}",
+            productNumber,
+            errorContent);
+
+        return null;
+    }
+
+    // Read response and unwrap.
+    ProductDataWrapper wrapper = await response.Content.ReadFromJsonAsync<ProductDataWrapper>();
+    if (wrapper == null)
+    {
+        _logger.LogError("Retrieved empty product data for product '{productNumber}'", productNumber);
+
+        return null;
+    }
+
+    return wrapper.Data;
+}
+```
+
+If the logic in a method is not trivial to understand (e.g. performs math that is more complicated than trivial algebraic math), the code should be prepended by a comment which explains what is being done, and why.
+
+Example:
+
+```csharp
+public int GetColorFromName(string name)
+{
+    // Check if color is already defined.
+    if (_nameColorDictionary.TryGetValue(name, out int value))
+    {
+        return value;
+    }
+
+    // Derive a hash from the name, then use the first bytes to determine a color.
+    // This ensures that the color is deterministic, but not predictable and appears random.
+    byte[] hash = MD5.HashData(Encoding.UTF8.GetBytes(name));
+
+    byte r = hash[0];
+    byte g = hash[2];
+    byte b = hash[3];
+
+    return (r << 16) + (g << 8) + b;
+}
+```
+
+LINQ method chains that span multiple lines should be prepended by a comment which summarizes what they do.
+
+Example:
+
+```csharp
+// Id-name lookup table for visible profiles of published users.
+Dictionary<int, string> nameLookup = _users
+    .OfType<PublishedUsers>()
+    .Select(user => user.Profile)
+    .Where(profile => profile.IsVisible)
+    .ToDictionary(
+        profile => profile.Id,
+        profile => profile.Name
+    );
+```
+
+If a method uses an obscure type or method, or more advanced C#/.NET concepts, it must be prepended by a comment which provides a brief explanation.
+
+Example:
+
+```csharp
+// Creates a read-write memory from the read-only memory.
+Memory<byte> memory = MemoryMarshal.AsMemory(readOnlyMemory);
+```
+
+## Solution files
+
+Prefer using the new `.slnx` solution file format.
+
+## Project files
+
+Common project settings should be located in `Directory.Build.props`.
+
+The `Directory.Build.props` file should be located in the same directory as the solution file.
+
+Example of `Directory.Build.props`:
+
+```xml
+<Project>
+
+	<!-- General -->
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+	</PropertyGroup>
+
+	<!-- Code quality -->
+	<PropertyGroup>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+		<WarningsNotAsErrors>NU1901,NU1902,NU1903</WarningsNotAsErrors>
+	</PropertyGroup>
+
+	<!-- Release code quality -->
+	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+		<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+	</PropertyGroup>
+
+</Project>
+```
+
+Individual `.csproj` files should not repeat what is already stated in the `Directory.Build.props` file.
+
+A `.csproj` file for a library project that does not need anything not already stated in the `Directory.Build.props` file can look like:
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+</Project>
+```
+
+### Central package management is preferred.
+
+Prefer central package management.
+
+The `Directory.Packages.props` file should be located in the same directory as the solution file.
+
+Example of `Directory.Packages.props`:
+
+```xml
+<Project>
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.6" />
+  </ItemGroup>
+</Project>
+```
+
+## Repository structure
+
+The git repository should be structured as follows:
+
+```
+├── .git
+├── Directory.Build.props
+├── Directory.Packages.props
+├── nuget.config
+├── MySolution.slnx
+├── src
+│   ├── MySolution.Core
+│   ├── MySolution.ProjectA
+│   ├── MySolution.ProjectA.Abstractions
+│   ├── MySolution.ProjectB
+│   ├── MySolution.ProjectB.Abstractions
+│   ├── MySolution.Console
+│   └── MySolution.Web
+└── tests
+    ├── MySolution.ProjectA.Tests
+    └── MySolution.ProjectB.Tests
+```
+
+## Checklists
+
+After generating code, verify that the new/changed code adheres to the following checklists:
+
+**Code style**
+
+- [ ] No `var`, all types are explicit.
+- [ ] No null-forgiving operators (`!`).
+- [ ] No `async void` methods.
+- [ ] No `#region` blocks.
+- [ ] No expression-bodied members.
+- [ ] No missing braces on single-line blocks.
+- [ ] LINQ chains exceeding three methods are broken onto individual lines.
+
+**Code structure**
+
+- [ ] `.cs` file contains only one top-level type.
+- [ ] `.cs` file content follows the required order of code.
+- [ ] `.cs` file does not contain unnecessary using directives.
+- [ ] Commonly reused using directives have been consolidated into `GlobalUsings.cs` files.
+- [ ] Members have the expected access modifiers.
+
+**Naming conventions**
+
+- [ ] Private fields (including `const`) are prefixed with an underscore and camelCase (e.g. `_myField`).
+- [ ] Public `const` fields are PascalCase (e.g. `MaxValue`).
+- [ ] Asynchronous methods end with `Async`.
+- [ ] Non-flag `enum` types are singular, flag `enum` types are plural and have a `None = 0` field.
+- [ ] `enum` fields are PascalCase.
+
+**Async**
+
+- [ ] Asynchronous methods have a `CancellationToken cancellationToken = default` parameter, unless overriding or explicitly implementing an external interface.
+
+**Comments**
+
+- [ ] Methods with multiple logical segments have a brief comment per segment.
+- [ ] Non-trivial logic is prepended by a comment explaining what it does and why.
+- [ ] Advanced C# types or concepts are prepended by a brief explanatory comment.
+- [ ] LINQ chains spanning multiple lines are prepended by a comment summarizing what they do.
