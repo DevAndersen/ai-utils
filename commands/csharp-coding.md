@@ -296,9 +296,9 @@ Example of `Directory.Packages.props`:
 
 ```xml
 <Project>
-  <ItemGroup>
-    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.6" />
-  </ItemGroup>
+    <ItemGroup>
+        <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.6" />
+    </ItemGroup>
 </Project>
 ```
 
