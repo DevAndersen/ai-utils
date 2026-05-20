@@ -1,4 +1,5 @@
 ---
+name: csharp-coding
 description: Use this skill when writing C# code, in addition to your pre-existing understanding of C# and .NET best practices.
 ---
 
