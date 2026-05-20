@@ -31,7 +31,7 @@ Test method names should consist of exactly those three underscore-separated seg
 
 The middle `InputOrCondition` segment should represent what is unique about that one particular test method.
 
-## 3. Structure (AAA Pattern)
+## 3. Structure (AAA pattern)
 
 Each test must be clearly divided into sections, delineated with the following comments:
 
@@ -209,3 +209,12 @@ Optional Enhancements the AI Should Apply:
 - Prefer [Theory] with [InlineData] when testing multiple inputs
 - Test both success and failure paths
 - Avoid over-mocking (only mock true dependencies)
+
+## Checklists
+
+After generating code, verify that the new/changed code adheres to the following checklists:
+
+**Test methods**
+
+- [ ] Test method bodies adhere to the AAA pattern.
+- [ ] Test method names follow the `MethodName_InputOrCondition_ExpectedOutput` naming pattern.
