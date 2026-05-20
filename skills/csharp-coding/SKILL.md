@@ -15,10 +15,12 @@ Use this skill when writing C# code, in addition to your pre-existing understand
 - Never use `dynamic`.
 - Never use the null-forgiving operator (`!`). Nullable reference types are always enabled. In LINQ statements, prefer using `.OfType<T>`, as this acts as a null check that is recognized by analyzers.
 - The names of private fields must begin with an underscore, for example `private readonly IUserService _userService;`. This includes `private const` fields.
-- `const` fields should follow the same naming style as their non-`const` variants: private must be camelCase prepended by an underscore (example: `private const int _maxValue`), public must be PascalCase (example: `public const int MaxValue`).
+- `const` fields must follow the same naming style as their non-`const` variants: private must be camelCase prepended by an underscore (example: `private const int _maxValue`), public must be PascalCase (example: `public const int MaxValue`).
 - Always use braces for single-line blocks.
 - Always use file-scoped namespaces.
 - Namespaces must always reflect the `.cs` file structure, unless there's a specific reason (e.g. using auto-generated model classes).
+- Namespaces must be plural (examples: `Models`, `Services`, `Options`).
+- `.cs` file names must always match the name of the type which is declared within the file.
 - When using dependency injection, always declare the corresponding private field as `readonly`.
 - The names of `async` methods must end with `Async`.
 - Interface method declarations that return `Task`, `Task<>`, `ValueTask`, or `ValueTask<>`, must end with `Async`.
@@ -33,12 +35,14 @@ Use this skill when writing C# code, in addition to your pre-existing understand
 - Never use `#region` blocks.
 - Each `.cs` file must only include one top-level type. Types are allowed to contain nested types.
 - Asynchronous methods (those returning `Task`, `Task<>`, `ValueTask`, or `ValueTask<>`) must accept an optional `CancellationToken` as its last parameter (`CancellationToken cancellationToken = default`), unless the method overrides or explicitly implements an external interface.
-- Files should end with a blank line.
+- Files must end with a blank line.
 - Never use `async void`.
 - Prefer `string.Empty` over `""`.
 - Do not use abbreviations in naming.
 - Boolean values should have affirmative names; they should start with `Is`, `Has`, `Can`, `Allows`, or similar.
 - Do not use full type names (example: `new System.Collections.Generic.List<int>();`).
+- When needing to turn an `IEnumerable<>` into a concrete collection type, prefer `.ToArray()` over `.ToList()` if the type of the concrete collection is not important (i.e. it is not returned or passed).
+- Use binary literals to declare the numeric values of flag field enums.
 
 ## Code quality
 
