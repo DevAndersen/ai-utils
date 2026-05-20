@@ -323,7 +323,16 @@ Memory<byte> memory = MemoryMarshal.AsMemory(readOnlyMemory);
 
 ## Solution files
 
-Prefer using the new `.slnx` solution file format.
+When creating a new solution, it must be the new `.slnx` solution file format.
+
+If the following files exist in the git repository's root directory, they should be added to a solution folder named "Solution Items" in the solution file:
+
+- `.editorconfig`
+- `.gitignore`
+- `Directory.Build.props`
+- `Directory.Packages.props`
+- `nuget.config`
+- `README.md`
 
 ## Project files
 
