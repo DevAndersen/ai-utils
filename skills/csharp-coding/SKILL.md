@@ -331,6 +331,41 @@ Example:
 Memory<byte> memory = MemoryMarshal.AsMemory(readOnlyMemory);
 ```
 
+## Guard clauses
+
+`public` or `protected` methods on `public` types should perform basic input validation to ensure that the value does not violate Nullable Reference Types syntax.
+
+In this context, "guard clauses" refers to static methods on `Exception` types, for example: `ArgumentNullException.ThrowIfNull`.
+
+Example of guard clauses used for input validation:
+
+```csharp
+public class UserService
+{
+    public UserModel GetUser(string username)
+    {
+        ArgumentNullException.ThrowIfNull(username);
+
+        // The rest of the method body.
+    }
+
+    protected UserModel IsUserAdmin(UserModel user)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+
+        // The rest of the method body.
+    }
+}
+```
+
+## `.gitignore` file
+
+If asked to setup a new C# solution in an empty (or near-empty) directory, the following command can be used to create a `.gitignore` file for use with C# projects:
+
+```sh
+dotnet new gitignore
+```
+
 ## Solution files
 
 When creating a new solution, it must be the new `.slnx` solution file format.

@@ -199,10 +199,10 @@ public class MathHelperTests
 
 Optional Enhancements the AI Should Apply:
 
-- Generate multiple tests for edge cases (nulls, empty inputs, exceptions)
-- Prefer [Theory] with [InlineData] when testing multiple inputs
-- Test both success and failure paths
-- Avoid over-mocking (only mock true dependencies)
+- Generate multiple tests for edge cases (nulls, empty inputs, exceptions).
+- Prefer `[Theory]` with `[InlineData]` when testing multiple inputs.
+- Test both success and failure paths.
+- Avoid over-mocking (only mock true dependencies).
 
 ## Checklists
 
