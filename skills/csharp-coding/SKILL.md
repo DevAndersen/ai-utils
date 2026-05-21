@@ -25,7 +25,7 @@ Use this skill when writing C# code, in addition to your pre-existing understand
 - The names of `async` methods must end with `Async`.
 - Interface method declarations that return `Task`, `Task<>`, `ValueTask`, or `ValueTask<>`, must end with `Async`.
 - Do not use the `Math` or `MathF` classes. Instead, use the corresponding static members on the individual numeric types. For example, `float.Pi`, `double.Sin()`, and `int.IsPow2()`.
-- Code comments and documentation must be written without AI-isms. Do not use em-dashes, do not artificially highlight words of interest with bold.
+- Code comments and documentation must be written without AI-isms. Never use em-dashes, never artificially highlight words of interest with bold.
 - Use early returns to avoid deeply nested `if` blocks.
 - If a chain of LINQ methods exceeds three methods, each method must be placed onto individual lines.
 - Do not use expression bodied members.
@@ -209,7 +209,17 @@ Do not do use separators for hexadecimal literals (example: `0xff00ff`).
 
 ### String literals
 
-Avoid using verbatim strings (strings that start with `@`) for multi-line strings, instead prefer raw string literals.
+When writing single-line strings that need to include backslashes (`\`), prefer verbatim strings (strings that start with `@`).
+
+Example:
+
+```csharp
+string path = @"D:\Data\output.txt"
+
+string regexPattern = @"\w\t\w"
+```
+
+When writing multi-line strings, do not using verbatim strings (strings that start with `@`), instead use raw string literals.
 
 Examples:
 
@@ -414,6 +424,10 @@ The git repository should be structured as follows:
     ├── MySolution.ProjectA.Tests
     └── MySolution.ProjectB.Tests
 ```
+
+The `src` directory contains the source code.
+
+The `test` directory contains unit testing code. The project structure must correspond to the projects in `src` being tested. For example, the source code project `src/MySolution.ProjectA.csproj` would correspond to the test project `tests/MySolution.ProjectA.Tests.csproj`.
 
 ## Checklists
 

@@ -59,7 +59,7 @@ Only introduce substitutes when necessary.
 Example:
 
 ```csharp
-var dependency = Substitute.For<IMyDependency>();
+IMyDependency dependency = Substitute.For<IMyDependency>();
 ```
 
 ## 5. Assertions
@@ -120,16 +120,15 @@ In addition to that, the `.csproj` file should include the following:
 
 For code style, refer to the `csharp-coding` skill.
 
-In addition to that, using directories referring to `Xunit` and `NSubstitute` should always be placed in `GlobalUsings.cs`.
+## 9. Global using directives
+
+Using directories referring to `Xunit` and `NSubstitute` should always be placed in `GlobalUsings.cs`.
 
 # Template
 
 Example template:
 
 ```csharp
-using Xunit;
-using NSubstitute;
-
 namespace MyProject.Tests;
 
 public class ClassNameTests
@@ -153,9 +152,6 @@ public class ClassNameTests
 Example of template in use:
 
 ```csharp
-using Xunit;
-using NSubstitute;
-
 namespace MyProject.Tests;
 
 public class OrderServiceTests
@@ -182,8 +178,6 @@ public class OrderServiceTests
 Example of `[Theory]` with `[InlineData]`:
 
 ```csharp
-using Xunit;
-
 namespace MyProject.Tests;
 
 public class MathHelperTests
