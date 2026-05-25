@@ -28,7 +28,7 @@ Use this skill when writing C# code, in addition to your pre-existing understand
 - Code comments and documentation must be written without AI-isms. Never use em-dashes, never artificially highlight words of interest with bold.
 - Use early returns to avoid deeply nested `if` blocks.
 - If a chain of LINQ methods exceeds three methods, each method must be placed onto individual lines.
-- Do not use expression bodied members.
+- Do not use expression bodied members, except for properties..
 - Prefer using statements without braces, if it can be avoided without affecting when the implicitly invoked `Dispose` method is invoked.
 - The names of `enum` types that are not flag fields (decorated with `[Flags]`) should be singular. Flag field enums should be plural, and always have a `None = 0` field.
 - The fields of `enum` types must be written in PascalCase.
