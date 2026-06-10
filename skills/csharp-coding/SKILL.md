@@ -522,18 +522,34 @@ After generating code, verify that the new/changed code adheres to the following
 **Code style**
 
 - [ ] No `var`, all types are explicit.
+- [ ] No `dynamic`.
 - [ ] No null-forgiving operators (`!`).
 - [ ] No `async void` methods.
 - [ ] No `#region` blocks.
-- [ ] No expression-bodied members.
+- [ ] No expression-bodied members, except properties.
 - [ ] No missing braces on single-line blocks.
 - [ ] LINQ chains exceeding three methods are broken onto individual lines.
+- [ ] File-scoped namespaces must be used.
+- [ ] Namespaces reflect the `.cs` file structure and are plural.
+- [ ] Dependency-injected fields are declared `readonly`.
+- [ ] No `Math`/`MathF`; static members on the numeric types are used instead.
+- [ ] No AI-isms in comments or documentation (no em-dashes, no artificial bold).
+- [ ] Early returns are used to avoid deeply nested `if` blocks.
+- [ ] `using` statements without braces are preferred where it does not change when `Dispose` is invoked.
+- [ ] Files end with a blank line.
+- [ ] `string.Empty` is preferred over `""`.
+- [ ] No full type names (e.g. `System.Collections.Generic.List<int>`).
+- [ ] `.ToArray()` is preferred over `.ToList()` when the concrete collection type is unimportant.
+- [ ] Binary literals are used to declare the numeric values of flag-field enums.
 
 **Code structure**
 
 - [ ] `.cs` file contains only one top-level type.
+- [ ] `.cs` file name matches the name of the declared type.
 - [ ] `.cs` file content follows the required order of code.
+- [ ] Empty lines separate the code item groups, each property, and each method.
 - [ ] `.cs` file does not contain unnecessary using directives.
+- [ ] Implicitly-imported using directives are not re-imported per file.
 - [ ] Commonly reused using directives have been consolidated into `GlobalUsings.cs` files.
 - [ ] Members have the expected access modifiers.
 
@@ -544,6 +560,8 @@ After generating code, verify that the new/changed code adheres to the following
 - [ ] Asynchronous methods end with `Async`.
 - [ ] Non-flag `enum` types are singular, flag `enum` types are plural and have a `None = 0` field.
 - [ ] `enum` fields are PascalCase.
+- [ ] No abbreviations in naming.
+- [ ] Boolean names are affirmative (start with `Is`, `Has`, `Can`, `Allows`, or similar).
 
 **Async**
 
@@ -555,3 +573,29 @@ After generating code, verify that the new/changed code adheres to the following
 - [ ] Non-trivial logic is prepended by a comment explaining what it does and why.
 - [ ] Advanced C# types or concepts are prepended by a brief explanatory comment.
 - [ ] LINQ chains spanning multiple lines are prepended by a comment summarizing what they do.
+
+**Pattern matching**
+
+- [ ] `if` statements validating multiple things on the same object use pattern matching where applicable.
+
+**Literals**
+
+- [ ] Integer literals of five or more digits (>= 10000) use `_` thousand separators.
+- [ ] Binary literals use `_` separators between every four bits and right after the `0b` prefix.
+- [ ] Hexadecimal literals use no separators.
+- [ ] Single-line strings containing backslashes use verbatim strings (`@`).
+- [ ] Multi-line strings use raw string literals (not verbatim `@` strings).
+
+**Guard clauses**
+
+- [ ] `public`/`protected` methods on `public` types validate inputs with guard clauses (e.g. `ArgumentNullException.ThrowIfNull`).
+
+**Project & solution setup**
+
+- [ ] Warnings are treated as errors (`TreatWarningsAsErrors`), with only `NU1901`, `NU1902`, and `NU1903` excepted (`WarningsNotAsErrors`).
+- [ ] A `.gitignore` is created via `dotnet new gitignore` for new solutions.
+- [ ] New solutions use the `.slnx` solution file format.
+- [ ] Root config files (`.editorconfig`, `.gitignore`, `Directory.Build.props`, `Directory.Packages.props`, `nuget.config`, `README.md`) are added to a "Solution Items" solution folder.
+- [ ] Common settings live in `Directory.Build.props` beside the solution; `.csproj` files do not repeat them.
+- [ ] Central package management is used, with `Directory.Packages.props` beside the solution.
+- [ ] The repository follows the `src`/`tests` structure, with test projects mirroring the `src` projects they test.
