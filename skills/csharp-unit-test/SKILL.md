@@ -1,6 +1,6 @@
 ---
 name: csharp-unit-test
-description: Explains how to write and style C# unit tests. Use when requested to write unit tests.
+description: You MUST use this skill when writing unit tests in C#. This skill explains how to write and style C# unit tests. Use when requested to write unit tests.
 ---
 
 # Write C# Unit Tests
