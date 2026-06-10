@@ -163,6 +163,14 @@ public class MyService
 
 Do not add unnecessary using directives. If they are unnecessary, remove them.
 
+### Implicit using directives
+
+Depending on the type of `.csproj` project, there are certain implicit using directives.
+
+These should not be imported with using directives in any `.cs` files, as that would be redundant.
+
+If a `.cs` file contains using directives that are implicitly imported due to implicit using directives, it must be removed from the `.cs` file.
+
 ### Global using directives
 
 If a given namespace is commonly referenced in using directives across at least three different files in a given project, it must be added as a global using directive in a `GlobalUsings.cs` file, located in the same directory as the project's `.csproj` file.
@@ -214,7 +222,7 @@ This script will return JSON that looks like:
 
 The "Count" specifies how many instances of the "UsingDirective" appear across the "Files".
 
-Additionally, be aware that, depending on the type of `.csproj` project, there may be certain implicit using directives. These should not be import with using directives in any `.cs` files, as that would be redundant.
+You must locate/create `GlobalUsings.cs` beside the `.csproj`, use the output of the PowerShell script to add `global using X;`, and then remove the redundant per-file lines.
 
 ## Pattern matching
 
