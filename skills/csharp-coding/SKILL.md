@@ -167,11 +167,54 @@ Do not add unnecessary using directives. If they are unnecessary, remove them.
 
 If a given namespace is commonly referenced in using directives across at least three different files in a given project, it must be added as a global using directive in a `GlobalUsings.cs` file, located in the same directory as the project's `.csproj` file.
 
-Use the following PowerShell one-liner in the directory of a given project, in order to determine which using directives to declare as global using directives in `GlobalUsings.cs`:
+Use the following PowerShell script in the directory of a given project, in order to determine which using directives to declare as global using directives in `GlobalUsings.cs`:
 
 ```pwsh
-Get-ChildItem -File -recurse -Filter "*.cs" | Where-Object { ($_.Name -notmatch "generated|\.g\.") -and $_.FullName -notmatch "\\(obj|bin)\\" } | ForEach-Object { (Get-Content $_) } | ? { $_ -match "^using " } | Group-Object | Sort-Object -Property Count -Descending | Format-Table -Property Count,Name
+$csFiles = Get-ChildItem -File -Recurse -Filter "*.cs" | Where-Object { ($_.Name -notmatch "generated|\.g\.") -and $_.FullName -notmatch "\\(obj|bin)\\" }
+
+$usingDirectiveLines = $csFiles | ForEach-Object { Select-String -Path $_ -Pattern "^using" | Select-Object Line,LineNumber,Path }
+
+$result = $usingDirectiveLines | Group-Object -Property Line | ForEach-Object { [PSCustomObject]@{ Count=$_.Count ; UsingDirective = $_.Name ; Files = $_.Group | ForEach-Object { [PSCustomObject]@{ Path = $_.Path ; LineNumber = $_.LineNumber } } } }
+
+$result | Sort-Object -Property Count -Descending | ConvertTo-Json -Depth 4 | Write-Host
 ```
+
+This script will return JSON that looks like:
+
+```json
+[
+  {
+    "Count": 5,
+    "UsingDirective": "using System.Collections.Generic;",
+    "Files": [
+      {
+        "Path": "path/to/FileA.cs",
+        "LineNumber": 3
+      },
+      {
+        "Path": "path/to/FileB.cs",
+        "LineNumber": 3
+      },
+      {
+        "Path": "path/to/FileC.cs",
+        "LineNumber": 3
+      },
+      {
+        "Path": "path/to/FileD.cs",
+        "LineNumber": 2
+      },
+      {
+        "Path": "path/to/FileE.cs",
+        "LineNumber": 4
+      }
+    ]
+  }
+]
+```
+
+The "Count" specifies how many instances of the "UsingDirective" appear across the "Files".
+
+Additionally, be aware that, depending on the type of `.csproj` project, there may be certain implicit using directives. These should not be import with using directives in any `.cs` files, as that would be redundant.
 
 ## Pattern matching
 
