@@ -184,7 +184,7 @@ $usingDirectiveLines = $csFiles | ForEach-Object { Select-String -Path $_ -Patte
 
 $result = $usingDirectiveLines | Group-Object -Property Line | ForEach-Object { [PSCustomObject]@{ Count=$_.Count ; UsingDirective = $_.Name ; Files = $_.Group | ForEach-Object { [PSCustomObject]@{ Path = $_.Path ; LineNumber = $_.LineNumber } } } }
 
-$result | Sort-Object -Property Count -Descending | ConvertTo-Json -Depth 4 | Write-Host
+$result | Where-Object { $_.Count -ge 3 } | Sort-Object -Property Count -Descending | ConvertTo-Json -Depth 4 | Write-Host
 ```
 
 This script will return JSON that looks like:
