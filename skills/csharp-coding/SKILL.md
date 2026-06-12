@@ -7,6 +7,8 @@ description: You MUST use this skill when writing C# code, in addition to your p
 
 Use this skill when writing C# code, in addition to your pre-existing understanding of C# and .NET best practices.
 
+At the bottom of the file exists a checklist of bulletpoints that you must adhere to. Always verify that C# code you write does not violate the checklist.
+
 ---
 
 ## Code style
@@ -49,6 +51,8 @@ Use this skill when writing C# code, in addition to your pre-existing understand
 Warnings must be treated as errors. This is enforced with `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`.
 
 The only exceptions are `NU1901`, `NU1902`, and `NU1903` (NuGet package vulnerability of low/moderate/high severity). This is enforced with `<WarningsNotAsErrors>NU1901,NU1902,NU1903</WarningsNotAsErrors>`.
+
+You must always ask the user for consent before adding additional diagnostics to `<WarningsNotAsErrors>` or `<NoWarn>`.
 
 ## Order of code
 
@@ -486,6 +490,24 @@ Example of `Directory.Packages.props`:
         <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.6" />
     </ItemGroup>
 </Project>
+```
+### NuGet configuration file
+
+Alongside solution-level files, there should be a `nuget.config` file, to avoid conflicts if multiple NuGet sources have been defined on the machine.
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+	<packageSources>
+		<clear />
+		<add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+	</packageSources>
+	<packageSourceMapping>
+		<packageSource key="nuget.org">
+			<package pattern="*" />
+		</packageSource>
+	</packageSourceMapping>
+</configuration>
 ```
 
 ## Repository structure
