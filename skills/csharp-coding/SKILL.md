@@ -30,7 +30,7 @@ At the bottom of the file exists a checklist of bulletpoints that you must adher
 - Code comments and documentation must be written without AI-isms. Never use em-dashes, never artificially highlight words of interest with bold.
 - Use early returns to avoid deeply nested `if` blocks.
 - If a chain of LINQ methods exceeds three methods, each method must be placed onto individual lines.
-- Do not use expression bodied members, except for properties..
+- Do not use expression bodied members, except for properties.
 - Prefer using statements without braces, if it can be avoided without affecting when the implicitly invoked `Dispose` method is invoked.
 - The names of `enum` types that are not flag fields (decorated with `[Flags]`) should be singular. Flag field enums should be plural, and always have a `None = 0` field.
 - The fields of `enum` types must be written in PascalCase.
@@ -154,7 +154,7 @@ public class MyService
 {
     public string DoWork()
     {
-        DoWorkInner();
+        return DoWorkInner();
     }
 
     private string DoWorkInner()
@@ -619,5 +619,5 @@ After generating code, verify that the new/changed code adheres to the following
 - [ ] New solutions use the `.slnx` solution file format.
 - [ ] Root config files (`.editorconfig`, `.gitignore`, `Directory.Build.props`, `Directory.Packages.props`, `nuget.config`, `README.md`) are added to a "Solution Items" solution folder.
 - [ ] Common settings live in `Directory.Build.props` beside the solution; `.csproj` files do not repeat them.
-- [ ] Central package management is used, with `Directory.Packages.props` beside the solution.
+- [ ] Central package management is used, with `Directory.Packages.props` located beside the solution.
 - [ ] The repository follows the `src`/`tests` structure, with test projects mirroring the `src` projects they test.
