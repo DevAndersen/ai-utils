@@ -261,7 +261,7 @@ Example:
 uint flag = 0b_0110_0010;
 ```
 
-Do not do use separators for hexadecimal literals (example: `0xff00ff`).
+Seperators are allowed for hexadecimal literals, but do not use them for general purpose hexadecimal literals (example: `0xff00ff`).
 
 ### String literals
 
@@ -606,7 +606,6 @@ After generating code, verify that the new/changed code adheres to the following
 
 - [ ] Integer literals of five or more digits (>= 10000) use `_` thousand separators.
 - [ ] Binary literals use `_` separators between every four bits and right after the `0b` prefix.
-- [ ] Hexadecimal literals use no separators.
 - [ ] Single-line strings containing backslashes use verbatim strings (`@`).
 - [ ] Multi-line strings use raw string literals (not verbatim `@` strings).
 
