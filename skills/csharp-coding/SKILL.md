@@ -45,6 +45,7 @@ At the bottom of the file exists a checklist of bulletpoints that you must adher
 - Do not use full type names (example: `new System.Collections.Generic.List<int>();`).
 - When needing to turn an `IEnumerable<>` into a concrete collection type, prefer `.ToArray()` over `.ToList()` if the type of the concrete collection is not important (i.e. it is not returned or passed).
 - Use binary literals to declare the numeric values of flag field enums.
+- When using numeric literal type suffixes, always write them in upper-case (example: `2.5F` instead of `2.5f`, `10L` instead of `10l`).
 
 ## Code quality
 
@@ -563,6 +564,7 @@ After generating code, verify that the new/changed code adheres to the following
 - [ ] No full type names (e.g. `System.Collections.Generic.List<int>`).
 - [ ] `.ToArray()` is preferred over `.ToList()` when the concrete collection type is unimportant.
 - [ ] Binary literals are used to declare the numeric values of flag-field enums.
+- [ ] No lower-case numeric literal suffixes (e.g. `2.5f`, `10l`).
 
 **Code structure**
 
