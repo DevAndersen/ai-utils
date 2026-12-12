@@ -15,7 +15,7 @@ At the bottom of the file exists a checklist of bulletpoints that you must adher
 
 - Do not use `var`, always use explicit types.
 - Never use `dynamic`.
-- Never use the null-forgiving operator (`!`). Nullable reference types are always enabled. In LINQ statements, prefer using `.OfType<T>`, as this acts as a null check that is recognized by analyzers.
+- Never use the null-forgiving operator (`!`). Nullable reference types are always enabled. In LINQ statements, prefer using `.OfType<T>()`, as this acts as a null check that is recognized by analyzers.
 - The names of private fields must begin with an underscore, for example `private readonly IUserService _userService;`. This includes `private const` fields.
 - `const` fields must follow the same naming style as their non-`const` variants: private must be camelCase prepended by an underscore (example: `private const int _maxValue`), public must be PascalCase (example: `public const int MaxValue`).
 - Always use braces for single-line blocks.
@@ -36,7 +36,7 @@ At the bottom of the file exists a checklist of bulletpoints that you must adher
 - The fields of `enum` types must be written in PascalCase.
 - Never use `#region` blocks.
 - Each `.cs` file must only include one top-level type. Types are allowed to contain nested types.
-- Asynchronous methods (those returning `Task`, `Task<>`, `ValueTask`, or `ValueTask<>`) must accept an optional `CancellationToken` as its last parameter (`CancellationToken cancellationToken = default`), unless the method overrides or explicitly implements an external interface.
+- Asynchronous methods (those returning `Task`, `Task<T>`, `ValueTask`, or `ValueTask<T>`) must accept an optional `CancellationToken` as its last parameter (`CancellationToken cancellationToken = default`), unless the method overrides or explicitly implements an external interface.
 - Files must end with a blank line.
 - Never use `async void`.
 - Prefer `string.Empty` over `""`.
@@ -51,9 +51,9 @@ At the bottom of the file exists a checklist of bulletpoints that you must adher
 
 Warnings must be treated as errors. This is enforced with `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`.
 
-The only exceptions are `NU1901`, `NU1902`, and `NU1903` (NuGet package vulnerability of low/moderate/high severity). This is enforced with `<WarningsNotAsErrors>NU1901,NU1902,NU1903</WarningsNotAsErrors>`.
+The exceptions to this are diagnostics `NU1901`, `NU1902`, and `NU1903` (NuGet package vulnerability of low/moderate/high severity) , which must be specified via `<WarningsNotAsErrors>NU1901,NU1902,NU1903</WarningsNotAsErrors>`.
 
-You must always ask the user for consent before adding additional diagnostics to `<WarningsNotAsErrors>` or `<NoWarn>`.
+Otherwise, you must always ask the user for consent before adding additional diagnostics to `<WarningsNotAsErrors>` or `<NoWarn>`.
 
 ## Order of code
 
@@ -355,8 +355,8 @@ public int GetColorFromName(string name)
     byte[] hash = MD5.HashData(Encoding.UTF8.GetBytes(name));
 
     byte r = hash[0];
-    byte g = hash[2];
-    byte b = hash[3];
+    byte g = hash[1];
+    byte b = hash[2];
 
     return (r << 16) + (g << 8) + b;
 }
@@ -435,6 +435,14 @@ If the following files exist in the git repository's root directory, they should
 - `nuget.config`
 - `README.md`
 
+### Converting `.sln` to `.slnx`
+
+To convert a `.sln` file to the new `.slnx` format, use the command
+
+```sh
+dotnet project convert <FILE>
+```
+
 ## Project files
 
 Common project settings should be located in `Directory.Build.props`.
@@ -446,24 +454,24 @@ Example of `Directory.Build.props`:
 ```xml
 <Project>
 
-	<!-- General -->
-	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
-		<ImplicitUsings>enable</ImplicitUsings>
-		<Nullable>enable</Nullable>
-		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-	</PropertyGroup>
+    <!-- General -->
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    </PropertyGroup>
 
 	<!-- Code quality -->
-	<PropertyGroup>
-		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-		<WarningsNotAsErrors>NU1901,NU1902,NU1903</WarningsNotAsErrors>
-	</PropertyGroup>
+    <PropertyGroup>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <WarningsNotAsErrors>NU1901,NU1902,NU1903</WarningsNotAsErrors>
+    </PropertyGroup>
 
 	<!-- Release code quality -->
-	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
-		<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-	</PropertyGroup>
+    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+        <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    </PropertyGroup>
 
 </Project>
 ```
@@ -499,15 +507,15 @@ Alongside solution-level files, there should be a `nuget.config` file, to avoid 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <configuration>
-	<packageSources>
-		<clear />
-		<add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-	</packageSources>
-	<packageSourceMapping>
-		<packageSource key="nuget.org">
-			<package pattern="*" />
-		</packageSource>
-	</packageSourceMapping>
+    <packageSources>
+        <clear />
+        <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+    </packageSources>
+    <packageSourceMapping>
+        <packageSource key="nuget.org">
+            <package pattern="*" />
+        </packageSource>
+    </packageSourceMapping>
 </configuration>
 ```
 
@@ -615,10 +623,10 @@ After generating code, verify that the new/changed code adheres to the following
 
 **Project & solution setup**
 
-- [ ] Warnings are treated as errors (`TreatWarningsAsErrors`), with only `NU1901`, `NU1902`, and `NU1903` excepted (`WarningsNotAsErrors`).
+- [ ] Warnings are treated as errors (`TreatWarningsAsErrors`), with `NU1901`, `NU1902`, and `NU1903` excepted (`WarningsNotAsErrors`).
 - [ ] A `.gitignore` is created via `dotnet new gitignore` for new solutions.
 - [ ] New solutions use the `.slnx` solution file format.
 - [ ] Root config files (`.editorconfig`, `.gitignore`, `Directory.Build.props`, `Directory.Packages.props`, `nuget.config`, `README.md`) are added to a "Solution Items" solution folder.
-- [ ] Common settings live in `Directory.Build.props` beside the solution; `.csproj` files do not repeat them.
-- [ ] Central package management is used, with `Directory.Packages.props` located beside the solution.
+- [ ] Common settings live in `Directory.Build.props` beside the solution file; `.csproj` files do not repeat them.
+- [ ] Central package management is used, with `Directory.Packages.props` located beside the solution file.
 - [ ] The repository follows the `src`/`tests` structure, with test projects mirroring the `src` projects they test.
